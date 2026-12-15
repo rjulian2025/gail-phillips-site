@@ -104,6 +104,40 @@ const year = new Date().getFullYear();
       </main>
       <SiteFooter year={year} />
     </div>
+    <script is:inline>
+      (function () {
+        if (window.__ga4KeyEventsBound) return;
+        window.__ga4KeyEventsBound = true;
+
+        function isBookingHref(href) {
+          if (!href) return false;
+          if (href.toLowerCase().includes('calendly.com')) return true;
+          try {
+            const url = new URL(href, window.location.href);
+            const path = url.pathname.replace(/\/$/, '') || '/';
+            return path === '/book' || path.startsWith('/book/') || path === '/begin';
+          } catch {
+            return false;
+          }
+        }
+
+        document.addEventListener('click', function (event) {
+          if (typeof gtag !== 'function') return;
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          const anchor = target.closest('a[href]');
+          if (!anchor) return;
+          const href = anchor.getAttribute('href') || '';
+          if (href.toLowerCase().startsWith('tel:')) {
+            gtag('event', 'phone_click');
+            return;
+          }
+          if (isBookingHref(href)) {
+            gtag('event', 'booking_click');
+          }
+        });
+      })();
+    </script>
   </body>
 </html>
 

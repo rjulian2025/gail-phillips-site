@@ -130,6 +130,7 @@
       }
       form.reset();
       success?.classList.remove('hidden');
+      if (typeof gtag === 'function') gtag('event', 'generate_lead');
     } catch (err) {
       error!.textContent = err instanceof Error ? err.message : 'Something went wrong.';
       error?.classList.remove('hidden');
